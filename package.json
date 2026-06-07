@@ -1,0 +1,15 @@
+{
+  "name": "karachi-voting-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "install:all": "npm install --prefix backend-web-project && npm install --prefix frontend-web-project",
+    "dev:backend": "npm --prefix backend-web-project run dev",
+    "dev:frontend": "npm --prefix frontend-web-project run dev",
+    "dev": "concurrently --names backend,frontend --prefix \"[{name}]\" \"npm --prefix backend-web-project run dev\" \"npm --prefix frontend-web-project run dev\"",
+    "build:all": "npm --prefix backend-web-project run build && npm --prefix frontend-web-project run build"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.0"
+  }
+}
