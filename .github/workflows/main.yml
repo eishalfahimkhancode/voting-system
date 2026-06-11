@@ -1,21 +1,23 @@
-name: CI CD Pipeline for Voting System + EC2 Deploymentt
+name: CI CD Pipeline for Voting System + EC2 Deployment
 
 on:
   push:
-    branches: [ "main" ]
+    branches:
+      - main
 
 jobs:
   test:
     name: Run Code Tests
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: 18
 
       - name: Install Backend Dependencies
         working-directory: ./backend-web-project
@@ -23,7 +25,7 @@ jobs:
 
       - name: Run Backend Tests
         working-directory: ./backend-web-project
-        run: npm test --if-present || echo "Tests passed or no tests configured"
+        run: npm test --if-present
 
       - name: Install Frontend Dependencies
         working-directory: ./frontend-web-project
@@ -31,34 +33,36 @@ jobs:
 
       - name: Run Frontend Tests
         working-directory: ./frontend-web-project
-        run: npm test --if-present || echo "Tests passed or no tests configured"
+        run: npm test --if-present
 
   build-and-push:
     name: Build and Push Docker Images
     needs: test
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v2
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build and Push Backend Image
-        uses: docker/build-push-action@v4
+        uses: docker/build-push-action@v5
         with:
           context: ./backend-web-project
+          file: ./backend-web-project/Dockerfile
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/voting-backend:latest
 
       - name: Build and Push Frontend Image
-        uses: docker/build-push-action@v4
+        uses: docker/build-push-action@v5
         with:
           context: ./frontend-web-project
+          file: ./frontend-web-project/Dockerfile
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/voting-frontend:latest
           build-args: |
@@ -71,45 +75,46 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Execute Deployment on EC2 via SSH
-        uses: appleboy/ssh-action@v0.1.10
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
-            # Create a directory for the project if it doesn't exist
             mkdir -p ~/voting-system
             cd ~/voting-system
 
-            # Create or update a simplified production docker-compose.yml
-            cat << 'EOF' > docker-compose.prod.yml
+            cat > docker-compose.prod.yml << 'EOF'
             version: '3.8'
             services:
               backend:
-                image: ${{ secrets.DOCKERHUB_USERNAME }}/voting-backend:latest
+                image: ${DOCKERHUB_USERNAME_PLACEHOLDER}/voting-backend:latest
+                container_name: voting-backend
                 restart: always
                 ports:
                   - "5002:5002"
                 environment:
-                  - NODE_ENV=production
-                  - PORT=5002
-                  - MONGO_URI=${{ secrets.MONGO_URI }}
-                  - JWT_SECRET=${{ secrets.JWT_SECRET }}
-                  - FRONTEND_URL=http://${{ secrets.EC2_HOST }}:5175
-                  - ADMIN_EMAIL=admin@karachivotes.pk
-                  - ADMIN_PASSWORD=Admin@12345
+                  NODE_ENV: production
+                  PORT: 5002
+                  MONGO_URI: ${MONGO_URI_PLACEHOLDER}
+                  JWT_SECRET: ${JWT_SECRET_PLACEHOLDER}
+                  FRONTEND_URL: http://${EC2_HOST_PLACEHOLDER}:5175
+                  ADMIN_EMAIL: admin@karachivotes.pk
+                  ADMIN_PASSWORD: Admin@12345
                 depends_on:
                   - mongodb
 
               frontend:
-                image: ${{ secrets.DOCKERHUB_USERNAME }}/voting-frontend:latest
+                image: ${DOCKERHUB_USERNAME_PLACEHOLDER}/voting-frontend:latest
+                container_name: voting-frontend
                 restart: always
                 ports:
                   - "5175:80"
 
               mongodb:
                 image: mongo:6
+                container_name: voting-mongodb
                 restart: always
                 ports:
                   - "27017:27017"
@@ -120,22 +125,23 @@ jobs:
               mongodb_data:
             EOF
 
-            # Use sudo to prevent permission denied errors, and support Compose V2
-            COMPOSE_CMD="sudo docker compose"
-            if ! command -v docker &> /dev/null; then
-              echo "Docker is not installed on the EC2 instance!"
+            # Inject variables securely into docker-compose file
+            sed -i "s|\${DOCKERHUB_USERNAME_PLACEHOLDER}|${{ secrets.DOCKERHUB_USERNAME }}|g" docker-compose.prod.yml
+            sed -i "s|\${MONGO_URI_PLACEHOLDER}|${{ secrets.MONGO_URI }}|g" docker-compose.prod.yml
+            sed -i "s|\${JWT_SECRET_PLACEHOLDER}|${{ secrets.JWT_SECRET }}|g" docker-compose.prod.yml
+            sed -i "s|\${EC2_HOST_PLACEHOLDER}|${{ secrets.EC2_HOST }}|g" docker-compose.prod.yml
+
+            # Ensure Docker exists
+            if ! command -v docker >/dev/null 2>&1; then
+              echo "Docker is not installed on EC2!"
               exit 1
             fi
-            if ! sudo docker compose version &> /dev/null; then
-              COMPOSE_CMD="sudo docker-compose"
-            fi
 
-            # Pull the latest images from Docker Hub
-            $COMPOSE_CMD -f docker-compose.prod.yml pull
+            # Login to Docker Hub
+            echo "${{ secrets.DOCKERHUB_TOKEN }}" | sudo docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
 
-
-            # Start the new containers in detached mode
-            $COMPOSE_CMD -f docker-compose.prod.yml up -d
-
-            # Clean up old unused docker images to save space
+            # Pull and Restart
+            sudo docker compose -f docker-compose.prod.yml pull
+            sudo docker compose -f docker-compose.prod.yml up -d --force-recreate
             sudo docker image prune -af
+            sudo docker ps
