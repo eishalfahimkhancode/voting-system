@@ -136,6 +136,9 @@ exports.adminLogin = async (req, res) => {
     admin.lastLogin = new Date();
     await admin.save();
 
+    const { adminLoginsTotal } = require('../utils/metrics');
+    adminLoginsTotal.inc();
+
     const token = generateToken(admin._id, admin.role);
 
     res.json({
@@ -160,11 +163,14 @@ exports.adminLogin = async (req, res) => {
 // @access  Private
 exports.getMe = async (req, res) => {
   try {
+    if (req.isAdmin) {
+      return res.json({ success: true, user: { ...req.user.toObject(), role: 'admin' }, isAdmin: true });
+    }
     const user = await User.findById(req.user._id).populate('votedFor', 'name partyName electionSymbol image');
     if (!user) {
       return res.status(404).json({ success: false, message: 'User account not found.' });
     }
-    res.json({ success: true, user });
+    res.json({ success: true, user, isAdmin: false });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

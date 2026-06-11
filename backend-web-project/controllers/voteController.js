@@ -14,8 +14,11 @@ exports.castVote = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Please select a candidate' });
     }
 
-    // Check if user exists and has already voted
-    const user = await User.findById(userId);
+    const user = req.user;
+
+    if (req.isAdmin) {
+      return res.status(403).json({ success: false, message: 'Admins cannot cast votes.' });
+    }
     if (!user) {
       return res.status(404).json({ success: false, message: 'User account not found.' });
     }

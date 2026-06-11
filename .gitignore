@@ -41,3 +41,8 @@ backend-web-project/uploads/
 # Other sensitive files
 *.pem
 *.key
+
+# Prometheus & Monitoring Configs
+prometheus.yml
+alert_rules.yml
+alertmanager.yml

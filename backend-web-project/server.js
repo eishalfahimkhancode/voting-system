@@ -22,15 +22,7 @@ const allowedOrigins = [
 ];
 
 app.use(cors({
-  origin: process.env.NODE_ENV === 'production'
-    ? (process.env.FRONTEND_URL || 'https://yourdomain.com')
-    : (origin, callback) => {
-        if (!origin || allowedOrigins.includes(origin) || (origin && origin.startsWith('http://localhost:'))) {
-          callback(null, true);
-        } else {
-          callback(new Error(`CORS origin denied: ${origin}`));
-        }
-      },
+  origin: true,
   credentials: true
 }));
 app.use(express.json());
@@ -46,6 +38,18 @@ app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/candidates', require('./routes/candidateRoutes'));
 app.use('/api/votes', require('./routes/voteRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
+
+const { promClient } = require('./utils/metrics');
+
+// Metrics endpoint for Prometheus
+app.get('/metrics', async (req, res) => {
+  try {
+    res.set('Content-Type', promClient.register.contentType);
+    res.end(await promClient.register.metrics());
+  } catch (ex) {
+    res.status(500).end(ex.message);
+  }
+});
 
 // Health check
 app.get('/api/health', (req, res) => {

@@ -3,8 +3,6 @@ import { Routes, Route, Link, NavLink, useNavigate, Navigate } from 'react-route
 import { useAuth } from '../../context/AuthContext';
 import { adminService } from '../../services/api';
 import { toast } from 'react-toastify';
-import { ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
 import {
   FiHome, FiUsers, FiBarChart2, FiLogOut, FiMenu, FiX,
   FiShield, FiSun, FiMoon
