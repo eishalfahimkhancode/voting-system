@@ -39,7 +39,6 @@ const AdminDashboard = () => {
 
   return (
     <div className={`${darkMode ? 'dark' : ''} flex h-screen bg-slate-100 dark:bg-slate-900 overflow-hidden`}>
-      <ToastContainer position="top-right" autoClose={3000} theme={darkMode ? 'dark' : 'light'} />
 
       {/* Sidebar */}
       <aside className={`${sidebarOpen ? 'w-60' : 'w-16'} flex-shrink-0 bg-slate-900 dark:bg-slate-950 text-white flex flex-col transition-all duration-300`}>

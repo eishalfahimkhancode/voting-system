@@ -23,9 +23,9 @@ const allowedOrigins = [
 
 app.use(cors({
   origin: process.env.NODE_ENV === 'production'
-    ? 'https://yourdomain.com'
+    ? (process.env.FRONTEND_URL || 'https://yourdomain.com')
     : (origin, callback) => {
-        if (!origin || allowedOrigins.includes(origin)) {
+        if (!origin || allowedOrigins.includes(origin) || (origin && origin.startsWith('http://localhost:'))) {
           callback(null, true);
         } else {
           callback(new Error(`CORS origin denied: ${origin}`));
