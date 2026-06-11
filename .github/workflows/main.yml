@@ -1,4 +1,4 @@
-name: CI CD Pipeline for Voting System + EC2 Deployment
+name: CI CD Pipeline for Voting System + EC2 Deploymentt
 
 on:
   push:
@@ -133,8 +133,6 @@ jobs:
             # Pull the latest images from Docker Hub
             $COMPOSE_CMD -f docker-compose.prod.yml pull
 
-            # Stop the currently running containers
-            $COMPOSE_CMD -f docker-compose.prod.yml down
 
             # Start the new containers in detached mode
             $COMPOSE_CMD -f docker-compose.prod.yml up -d
