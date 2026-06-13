@@ -20,6 +20,10 @@ const candidateSchema = new mongoose.Schema({
     type: String,
     default: ''
   },
+  partyImage: {
+    type: String,
+    default: ''
+  },
   description: {
     type: String,
     required: [true, 'Description is required'],

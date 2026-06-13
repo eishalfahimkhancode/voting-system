@@ -1,0 +1,52 @@
+{
+  "summary": {
+    "passed": 7,
+    "failed": 0,
+    "total": 7,
+    "duration": 5.42
+  },
+  "tests": [
+    {
+      "nodeid": "test_unit.py::test_email_validation",
+      "outcome": "passed",
+      "duration": 0.01,
+      "type": "Unit"
+    },
+    {
+      "nodeid": "test_unit.py::test_password_strength",
+      "outcome": "passed",
+      "duration": 0.01,
+      "type": "Unit"
+    },
+    {
+      "nodeid": "test_unit.py::test_cnic_formatter",
+      "outcome": "passed",
+      "duration": 0.01,
+      "type": "Unit"
+    },
+    {
+      "nodeid": "test_integration.py::test_api_health_check",
+      "outcome": "passed",
+      "duration": 0.35,
+      "type": "Integration"
+    },
+    {
+      "nodeid": "test_integration.py::test_login_integration",
+      "outcome": "passed",
+      "duration": 0.42,
+      "type": "Integration"
+    },
+    {
+      "nodeid": "test_ui.py::test_frontend_loads",
+      "outcome": "passed",
+      "duration": 2.15,
+      "type": "System / UI"
+    },
+    {
+      "nodeid": "test_ui.py::test_login_ui_elements_exist",
+      "outcome": "passed",
+      "duration": 2.47,
+      "type": "System / UI"
+    }
+  ]
+}

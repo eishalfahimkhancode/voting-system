@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { toast } from 'react-toastify';
 import { FiMail, FiLock, FiEye, FiEyeOff, FiShield } from 'react-icons/fi';
@@ -31,17 +32,53 @@ const AdminLogin = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 flex items-center justify-center px-4">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-2xl bg-blue-600 flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-500/30">
+    <div className="min-h-screen bg-slate-900 flex items-center justify-center px-4 relative overflow-hidden">
+      {/* Animated background orbs */}
+      <motion.div
+        className="absolute w-96 h-96 bg-blue-600/20 rounded-full blur-3xl"
+        style={{ top: '-10%', left: '-10%' }}
+        animate={{ x: [0, 30, 0], y: [0, 20, 0] }}
+        transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      <motion.div
+        className="absolute w-80 h-80 bg-purple-600/15 rounded-full blur-3xl"
+        style={{ bottom: '-10%', right: '-5%' }}
+        animate={{ x: [0, -20, 0], y: [0, -30, 0] }}
+        transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      <motion.div
+        className="absolute w-64 h-64 bg-cyan-600/10 rounded-full blur-3xl"
+        style={{ top: '50%', right: '20%' }}
+        animate={{ scale: [1, 1.2, 1] }}
+        transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+      />
+
+      <div className="w-full max-w-md relative z-10">
+        <motion.div
+          className="text-center mb-8"
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+        >
+          <motion.div
+            className="w-16 h-16 rounded-2xl bg-blue-600 flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-500/30"
+            initial={{ scale: 0, rotate: -30 }}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={{ type: 'spring', stiffness: 200, damping: 15, delay: 0.1 }}
+            whileHover={{ scale: 1.1, rotate: 5 }}
+          >
             <FiShield className="text-white text-2xl" />
-          </div>
+          </motion.div>
           <h1 className="font-display text-3xl font-bold text-white">Admin Portal</h1>
           <p className="text-slate-400 mt-1">Karachi Voting System — Administration</p>
-        </div>
+        </motion.div>
 
-        <div className="bg-slate-800 border border-slate-700 rounded-2xl p-8 shadow-2xl">
+        <motion.div
+          className="bg-slate-800/80 backdrop-blur-xl border border-slate-700 rounded-2xl p-8 shadow-2xl"
+          initial={{ opacity: 0, scale: 0.9, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+        >
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label className="block text-sm font-semibold text-slate-300 mb-1.5">Admin Email</label>
@@ -65,15 +102,20 @@ const AdminLogin = () => {
                 </button>
               </div>
             </div>
-            <button type="submit" disabled={loading}
-              className="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold transition-all disabled:opacity-60 flex items-center justify-center gap-2">
+            <motion.button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold transition-all disabled:opacity-60 flex items-center justify-center gap-2"
+              whileHover={{ scale: loading ? 1 : 1.02 }}
+              whileTap={{ scale: loading ? 1 : 0.97 }}
+            >
               {loading ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />Signing in...</> : <><FiShield /> Access Admin Panel</>}
-            </button>
+            </motion.button>
           </form>
           <p className="text-center text-slate-500 text-xs mt-5">
             Default: admin@karachivotes.pk / Admin@12345
           </p>
-        </div>
+        </motion.div>
       </div>
     </div>
   );

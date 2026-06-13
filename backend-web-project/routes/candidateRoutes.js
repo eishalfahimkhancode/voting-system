@@ -8,8 +8,8 @@ const upload = require('../middleware/upload');
 
 router.get('/', getCandidates);
 router.get('/:id', getCandidate);
-router.post('/', adminOnly, upload.single('image'), createCandidate);
-router.put('/:id', adminOnly, upload.single('image'), updateCandidate);
+router.post('/', adminOnly, upload.fields([{ name: 'image', maxCount: 1 }, { name: 'partyImage', maxCount: 1 }]), createCandidate);
+router.put('/:id', adminOnly, upload.fields([{ name: 'image', maxCount: 1 }, { name: 'partyImage', maxCount: 1 }]), updateCandidate);
 router.delete('/:id', adminOnly, deleteCandidate);
 
 module.exports = router;

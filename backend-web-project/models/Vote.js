@@ -8,8 +8,15 @@ const voteSchema = new mongoose.Schema({
   },
   candidate: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'Candidate',
-    required: true
+    ref: 'Candidate'
+  },
+  encryptedPayload: {
+    type: String,
+    description: 'AES Encrypted Candidate ID for Election Secrecy'
+  },
+  txHash: {
+    type: String,
+    description: 'Blockchain Transaction Hash'
   },
   voterCnic: {
     type: String,

@@ -1,5 +1,6 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
+import { AnimatePresence } from 'framer-motion';
 import 'react-toastify/dist/ReactToastify.css';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
@@ -11,6 +12,7 @@ import ResultsPage from './pages/public/ResultsPage';
 import ContactPage from './pages/public/ContactPage';
 import LoginPage from './pages/public/LoginPage';
 import RegisterPage from './pages/public/RegisterPage';
+import BlockchainLedger from './pages/public/BlockchainLedger';
 
 // User Pages
 import UserDashboard from './pages/user/UserDashboard';
@@ -24,6 +26,7 @@ import AdminDashboard from './pages/admin/AdminDashboard';
 import CandidateManagement from './pages/admin/CandidateManagement';
 import UserManagement from './pages/admin/UserManagement';
 import ElectionResults from './pages/admin/ElectionResults';
+import TestingDashboard from './pages/admin/TestingDashboard';
 
 // Layout
 import Navbar from './components/common/Navbar';
@@ -44,6 +47,44 @@ const PublicRoute = ({ children }) => {
   return !isAuthenticated ? children : <Navigate to="/dashboard" replace />;
 };
 
+const AnimatedRoutes = () => {
+  const location = useLocation();
+  return (
+    <AnimatePresence mode="wait">
+      <Routes location={location} key={location.pathname}>
+        {/* Admin Routes (no main navbar) */}
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin/*" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+        <Route path="/testing-dashboard" element={<TestingDashboard />} />
+
+        {/* Public + User Routes with Navbar */}
+        <Route path="/*" element={
+          <>
+            <Navbar />
+            <main className="flex-1">
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/candidates" element={<CandidatesPage />} />
+                <Route path="/results" element={<ResultsPage />} />
+                <Route path="/ledger" element={<BlockchainLedger />} />
+                <Route path="/contact" element={<ContactPage />} />
+                <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
+                <Route path="/register" element={<PublicRoute><RegisterPage /></PublicRoute>} />
+                <Route path="/dashboard" element={<ProtectedRoute><UserDashboard /></ProtectedRoute>} />
+                <Route path="/vote" element={<ProtectedRoute><VotePage /></ProtectedRoute>} />
+                <Route path="/vote/confirmation" element={<ProtectedRoute><VoteConfirmation /></ProtectedRoute>} />
+                <Route path="/profile" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
+              </Routes>
+            </main>
+            <Footer />
+          </>
+        } />
+      </Routes>
+    </AnimatePresence>
+  );
+};
+
 const AppContent = () => {
   const { darkMode } = useAuth();
 
@@ -61,34 +102,7 @@ const AppContent = () => {
           pauseOnHover
           theme={darkMode ? 'dark' : 'light'}
         />
-        <Routes>
-          {/* Admin Routes (no main navbar) */}
-          <Route path="/admin/login" element={<AdminLogin />} />
-          <Route path="/admin/*" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
-
-          {/* Public + User Routes with Navbar */}
-          <Route path="/*" element={
-            <>
-              <Navbar />
-              <main className="flex-1">
-                <Routes>
-                  <Route path="/" element={<HomePage />} />
-                  <Route path="/about" element={<AboutPage />} />
-                  <Route path="/candidates" element={<CandidatesPage />} />
-                  <Route path="/results" element={<ResultsPage />} />
-                  <Route path="/contact" element={<ContactPage />} />
-                  <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
-                  <Route path="/register" element={<PublicRoute><RegisterPage /></PublicRoute>} />
-                  <Route path="/dashboard" element={<ProtectedRoute><UserDashboard /></ProtectedRoute>} />
-                  <Route path="/vote" element={<ProtectedRoute><VotePage /></ProtectedRoute>} />
-                  <Route path="/vote/confirmation" element={<ProtectedRoute><VoteConfirmation /></ProtectedRoute>} />
-                  <Route path="/profile" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
-                </Routes>
-              </main>
-              <Footer />
-            </>
-          } />
-        </Routes>
+        <AnimatedRoutes />
       </div>
     </div>
   );

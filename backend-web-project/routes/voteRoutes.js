@@ -1,10 +1,11 @@
 const express = require('express');
 const router = express.Router();
-const { castVote, getResults, getVoteStatus, getAllVotes } = require('../controllers/voteController');
+const { castVote, getResults, getVoteStatus, getAllVotes, getLedger } = require('../controllers/voteController');
 const { protect, adminOnly } = require('../middleware/auth');
 
 router.post('/cast', protect, castVote);
 router.get('/results', getResults);
+router.get('/ledger', getLedger);
 router.get('/status', protect, getVoteStatus);
 router.get('/all', adminOnly, getAllVotes);
 

@@ -39,11 +39,22 @@ app.use('/api/candidates', require('./routes/candidateRoutes'));
 app.use('/api/votes', require('./routes/voteRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
 
-const { promClient } = require('./utils/metrics');
+const { promClient, votesTotal, userRegistrationsTotal } = require('./utils/metrics');
+const User = require('./models/User');
+const Candidate = require('./models/Candidate');
 
 // Metrics endpoint for Prometheus
 app.get('/metrics', async (req, res) => {
   try {
+    // Sync true state from DB to Prometheus gauges
+    const userCount = await User.countDocuments();
+    userRegistrationsTotal.set(userCount);
+
+    const candidates = await Candidate.find({ isActive: true });
+    for (const c of candidates) {
+      votesTotal.labels(c.name).set(c.voteCount || 0);
+    }
+
     res.set('Content-Type', promClient.register.contentType);
     res.end(await promClient.register.metrics());
   } catch (ex) {

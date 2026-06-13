@@ -45,10 +45,11 @@ exports.getCandidate = async (req, res) => {
 exports.createCandidate = async (req, res) => {
   try {
     const { name, partyName, electionSymbol, description, constituency, partyColor } = req.body;
-    const image = req.file ? `/uploads/${req.file.filename}` : '';
+    const image = req.files?.image ? `/uploads/${req.files.image[0].filename}` : '';
+    const partyImage = req.files?.partyImage ? `/uploads/${req.files.partyImage[0].filename}` : '';
 
     const candidate = await Candidate.create({
-      name, partyName, electionSymbol, description, constituency, partyColor, image
+      name, partyName, electionSymbol, description, constituency, partyColor, image, partyImage
     });
 
     res.status(201).json({ success: true, message: 'Candidate added successfully', candidate });
@@ -65,8 +66,11 @@ exports.updateCandidate = async (req, res) => {
     const { name, partyName, electionSymbol, description, constituency, partyColor, isActive } = req.body;
     let updateData = { name, partyName, electionSymbol, description, constituency, partyColor, isActive };
 
-    if (req.file) {
-      updateData.image = `/uploads/${req.file.filename}`;
+    if (req.files?.image) {
+      updateData.image = `/uploads/${req.files.image[0].filename}`;
+    }
+    if (req.files?.partyImage) {
+      updateData.partyImage = `/uploads/${req.files.partyImage[0].filename}`;
     }
 
     // Remove undefined fields

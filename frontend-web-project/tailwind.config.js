@@ -16,6 +16,7 @@ export default {
           700: '#15803d',
           800: '#166534',
           900: '#14532d',
+          DEFAULT: '#16a34a', // Replaced blue with green-600
         },
         emerald: {
           DEFAULT: '#10b981',
@@ -24,12 +25,23 @@ export default {
           green: '#01411C',
           light: '#1a7a3c',
           gold: '#C8A951',
-        }
+        },
+        surface: "#ffffff",
+        "on-surface": "#0f172a",
+        "surface-variant": "#f8fafc",
+        "on-surface-variant": "#475569",
+        outline: "#cbd5e1",
+        "outline-variant": "#e2e8f0",
+        "primary-container": "#dcfce7", // green-100
+        "on-primary-container": "#14532d", // green-900
+        "on-primary": "#ffffff",
       },
       fontFamily: {
-        sans: ['Outfit', 'sans-serif'],
-        display: ['Playfair Display', 'serif'],
+        sans: ['Inter', 'sans-serif'],
+        display: ['Plus Jakarta Sans', 'serif'],
         urdu: ['Noto Nastaliq Urdu', 'serif'],
+        'body-md': ['Inter'],
+        'headline-lg': ['Plus Jakarta Sans'],
       },
       animation: {
         'fade-in': 'fadeIn 0.5s ease-in-out',

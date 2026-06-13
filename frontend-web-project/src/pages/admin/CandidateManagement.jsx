@@ -4,7 +4,7 @@ import { toast } from 'react-toastify';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { FiPlus, FiEdit2, FiTrash2, FiX, FiSave, FiSearch } from 'react-icons/fi';
 
-const defaultForm = { name: '', partyName: '', electionSymbol: '', description: '', constituency: 'Karachi - General', partyColor: '#10b981', isActive: true };
+const defaultForm = { name: '', partyName: '', electionSymbol: '', description: '', constituency: 'Karachi - General', partyColor: '#10b981', isActive: true, image: '', partyImage: '' };
 
 const CandidateManagement = () => {
   const [candidates, setCandidates] = useState([]);
@@ -13,6 +13,7 @@ const CandidateManagement = () => {
   const [editId, setEditId] = useState(null);
   const [form, setForm] = useState(defaultForm);
   const [imageFile, setImageFile] = useState(null);
+  const [partyImageFile, setPartyImageFile] = useState(null);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState('');
   const UPLOADS_URL = import.meta.env.VITE_UPLOADS_URL || '';
@@ -27,17 +28,21 @@ const CandidateManagement = () => {
 
   useEffect(() => { fetchCandidates(); }, []);
 
-  const openAdd = () => { setForm(defaultForm); setEditId(null); setImageFile(null); setModal(true); };
-  const openEdit = (c) => { setForm({ name: c.name, partyName: c.partyName, electionSymbol: c.electionSymbol, description: c.description, constituency: c.constituency || 'Karachi - General', partyColor: c.partyColor || '#10b981', isActive: c.isActive }); setEditId(c._id); setImageFile(null); setModal(true); };
+  const openAdd = () => { setForm(defaultForm); setEditId(null); setImageFile(null); setPartyImageFile(null); setModal(true); };
+  const openEdit = (c) => { setForm({ name: c.name, partyName: c.partyName, electionSymbol: c.electionSymbol, description: c.description, constituency: c.constituency || 'Karachi - General', partyColor: c.partyColor || '#10b981', isActive: c.isActive, image: c.image || '', partyImage: c.partyImage || '' }); setEditId(c._id); setImageFile(null); setPartyImageFile(null); setModal(true); };
 
   const handleSave = async (e) => {
     e.preventDefault();
     if (!form.name || !form.partyName || !form.electionSymbol || !form.description) return toast.error('Please fill all required fields');
+    // Party logo is required for new candidates, optional when editing (keeps existing)
+    if (!editId && !partyImageFile) return toast.error('Party Logo is required');
+    if (!editId && !imageFile) return toast.error('Candidate Photo is required');
     setSaving(true);
     try {
       const fd = new FormData();
       Object.keys(form).forEach(k => fd.append(k, form[k]));
       if (imageFile) fd.append('image', imageFile);
+      if (partyImageFile) fd.append('partyImage', partyImageFile);
 
       if (editId) { await candidateService.update(editId, fd); toast.success('Candidate updated!'); }
       else { await candidateService.create(fd); toast.success('Candidate added!'); }
@@ -95,7 +100,12 @@ const CandidateManagement = () => {
                 )}
                 <div className="flex-1 min-w-0">
                   <h3 className="font-bold text-slate-800 dark:text-white truncate">{c.name}</h3>
-                  <p className="text-sm font-medium" style={{ color: c.partyColor }}>{c.partyName}</p>
+                  <div className="flex items-center gap-2">
+                    {c.partyImage && (
+                      <img src={`${UPLOADS_URL}${c.partyImage}`} alt={c.partyName} className="w-5 h-5 rounded-full object-cover" />
+                    )}
+                    <p className="text-sm font-medium" style={{ color: c.partyColor }}>{c.partyName}</p>
+                  </div>
                   <p className="text-xs text-slate-400">🏷️ {c.electionSymbol}</p>
                 </div>
               </div>
@@ -170,10 +180,41 @@ const CandidateManagement = () => {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-sm font-semibold text-slate-600 dark:text-slate-300 mb-1">Photo (optional)</label>
-                <input type="file" accept="image/*" onChange={e => setImageFile(e.target.files[0])}
-                  className="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-600 hover:file:bg-blue-100 cursor-pointer" />
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                    Candidate Photo <span className="text-red-500">*</span>
+                  </label>
+                  <div className="flex flex-col gap-2">
+                    {(imageFile || form.image) && (
+                      <img 
+                        src={imageFile ? URL.createObjectURL(imageFile) : `${UPLOADS_URL}${form.image}`} 
+                        alt="Preview" 
+                        className="w-16 h-16 rounded-xl object-cover border-2 border-blue-200 shadow"
+                      />
+                    )}
+                    <input type="file" accept="image/*" onChange={e => setImageFile(e.target.files[0])}
+                      className="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-600 hover:file:bg-blue-100 cursor-pointer" />
+                    {!editId && !imageFile && <p className="text-xs text-red-400">Required for new candidates</p>}
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                    Party Logo <span className="text-red-500">*</span>
+                  </label>
+                  <div className="flex flex-col gap-2">
+                    {(partyImageFile || form.partyImage) && (
+                      <img 
+                        src={partyImageFile ? URL.createObjectURL(partyImageFile) : `${UPLOADS_URL}${form.partyImage}`} 
+                        alt="Preview" 
+                        className="w-16 h-16 rounded-xl object-cover border-2 border-green-200 shadow"
+                      />
+                    )}
+                    <input type="file" accept="image/*" onChange={e => setPartyImageFile(e.target.files[0])}
+                      className="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-green-50 file:text-green-600 hover:file:bg-green-100 cursor-pointer" />
+                    {!editId && !partyImageFile && <p className="text-xs text-red-400">Required for new candidates</p>}
+                  </div>
+                </div>
               </div>
 
               <div className="flex gap-3 pt-2">

@@ -8,7 +8,8 @@ export const AuthProvider = ({ children }) => {
   const [admin, setAdmin] = useState(null);
   const [loading, setLoading] = useState(true);
   const [darkMode, setDarkMode] = useState(() => {
-    return localStorage.getItem('darkMode') === 'true';
+    const savedMode = localStorage.getItem('darkMode');
+    return savedMode !== null ? savedMode === 'true' : true;
   });
 
   useEffect(() => {
@@ -48,6 +49,7 @@ export const AuthProvider = ({ children }) => {
   const login = async (email, password) => {
     const res = await api.post('/auth/login', { email, password });
     const { token, user } = res.data;
+    localStorage.removeItem('adminToken');
     localStorage.setItem('userToken', token);
     api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
     setUser(user);
@@ -68,6 +70,7 @@ export const AuthProvider = ({ children }) => {
   const register = async (userData) => {
     const res = await api.post('/auth/register', userData);
     const { token, user } = res.data;
+    localStorage.removeItem('adminToken');
     localStorage.setItem('userToken', token);
     api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
     setUser(user);

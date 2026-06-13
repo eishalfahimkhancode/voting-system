@@ -43,9 +43,14 @@ const CandidateCard = ({ candidate, onVote, showVoteBtn = false, votedFor, loadi
             <h3 className="font-bold text-lg leading-tight mb-1 group-hover:text-pakistan-green transition-colors duration-300" style={{ color: 'var(--text-primary)' }}>
               {candidate.name}
             </h3>
-            <p className="text-sm font-semibold transition-colors duration-300" style={{ color: candidate.partyColor || '#10b981' }}>
-              {candidate.partyName}
-            </p>
+            <div className="flex items-center gap-2">
+              {candidate.partyImage && (
+                <img src={`${UPLOADS_URL}${candidate.partyImage}`} alt={candidate.partyName} className="w-5 h-5 rounded-full object-cover" />
+              )}
+              <p className="text-sm font-semibold transition-colors duration-300" style={{ color: candidate.partyColor || '#10b981' }}>
+                {candidate.partyName}
+              </p>
+            </div>
             <span className="inline-flex items-center gap-1 mt-2 px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 shadow-sm border border-slate-200 dark:border-slate-600">
               🏷️ <span className="font-semibold">{candidate.electionSymbol}</span>
             </span>

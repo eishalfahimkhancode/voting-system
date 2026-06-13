@@ -43,16 +43,19 @@ exports.register = async (req, res) => {
     const user = await User.create({ fullName, cnic, phone, email, password });
     const token = generateToken(user._id, 'user');
 
+    const { userRegistrationsTotal } = require('../utils/metrics');
+    userRegistrationsTotal.inc();
+
     res.status(201).json({
       success: true,
-      message: 'Registration successful! Welcome to Karachi Voting System.',
+      message: 'Registration successful',
       token,
       user: {
-        id: user._id,
+        _id: user._id,
         fullName: user.fullName,
         cnic: user.cnic,
         email: user.email,
-        phone: user.phone,
+        role: user.role,
         hasVoted: user.hasVoted
       }
     });
@@ -171,6 +174,25 @@ exports.getMe = async (req, res) => {
       return res.status(404).json({ success: false, message: 'User account not found.' });
     }
     res.json({ success: true, user, isAdmin: false });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    Check if CNIC exists
+// @route   POST /api/auth/check-cnic
+// @access  Public
+exports.checkCnic = async (req, res) => {
+  try {
+    const { cnic } = req.body;
+    if (!cnic) {
+      return res.status(400).json({ success: false, message: 'CNIC is required' });
+    }
+    const user = await User.findOne({ cnic });
+    if (user) {
+      return res.status(400).json({ success: false, message: 'This CNIC is already registered' });
+    }
+    res.json({ success: true, message: 'CNIC is available' });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

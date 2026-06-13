@@ -15,11 +15,11 @@
   }
 
   .dark {
-    --bg-primary: #0f172a;
-    --bg-card: #1e293b;
-    --text-primary: #f1f5f9;
-    --text-secondary: #94a3b8;
-    --border: #334155;
+    --bg-primary: #041329;
+    --bg-card: rgba(17, 34, 64, 0.6);
+    --text-primary: #d6e3ff;
+    --text-secondary: #c2c6d1;
+    --border: rgba(48, 60, 85, 0.5);
   }
 
   * { @apply scroll-smooth; }
@@ -37,9 +37,9 @@
 @layer components {
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold
-    bg-gradient-to-br from-pakistan-green to-pakistan-light text-white 
+    bg-gradient-to-r from-pakistan-green to-pakistan-light text-white
     hover:from-pakistan-light hover:to-pakistan-green transition-all duration-300
-    shadow-lg shadow-green-900/30 hover:shadow-2xl hover:shadow-green-900/40
+    shadow-lg shadow-pakistan-green/30 hover:shadow-2xl hover:shadow-pakistan-green/40
     hover:-translate-y-1 disabled:opacity-60 disabled:cursor-not-allowed 
     disabled:hover:translate-y-0 disabled:hover:shadow-lg active:scale-95;
   }
@@ -66,10 +66,10 @@
   }
 
   .card {
-    background-color: var(--bg-card);
+    background: var(--bg-card);
+    backdrop-filter: blur(12px);
     border: 1px solid var(--border);
     @apply rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300;
-    background-image: linear-gradient(135deg, transparent 0%, rgba(1,65,28,0.03) 100%);
   }
 
   .card:hover {

@@ -39,6 +39,7 @@ export const authService = {
   login: (data) => api.post('/auth/login', data),
   adminLogin: (data) => api.post('/auth/admin-login', data),
   getMe: () => api.get('/auth/me'),
+  checkCnic: (data) => api.post('/auth/check-cnic', data),
 };
 
 // Candidate services
@@ -56,6 +57,7 @@ export const voteService = {
   getResults: () => api.get('/votes/results'),
   getStatus: () => api.get('/votes/status'),
   getAllVotes: () => api.get('/votes/all'),
+  getLedger: () => api.get('/votes/ledger'),
 };
 
 // User services

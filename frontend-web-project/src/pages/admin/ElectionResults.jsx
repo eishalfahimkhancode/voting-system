@@ -49,7 +49,7 @@ const ElectionResults = () => {
               <ResponsiveContainer width="100%" height={240}>
                 <BarChart data={results}>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.2)" />
-                  <XAxis dataKey="name" tick={{ fontSize: 10 }} angle={-15} textAnchor="end" height={45} />
+                  <XAxis dataKey="partyName" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} />
                   <Tooltip formatter={(v) => [v.toLocaleString(), 'Votes']} />
                   <Bar dataKey="votes" radius={[6, 6, 0, 0]}>
@@ -60,12 +60,25 @@ const ElectionResults = () => {
             </div>
             <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700">
               <h2 className="font-bold text-slate-700 dark:text-slate-200 mb-4">Vote Share (Pie)</h2>
-              <ResponsiveContainer width="100%" height={240}>
-                <PieChart>
-                  <Pie data={results} dataKey="votes" nameKey="name" cx="50%" cy="50%" outerRadius={80} label={({ name, percentage }) => `${name}: ${percentage}%`}>
+              <ResponsiveContainer width="100%" height={260}>
+                <PieChart margin={{ top: 10, right: 10, bottom: 10, left: 10 }}>
+                  <Pie 
+                    data={results} 
+                    dataKey="votes" 
+                    nameKey="partyName" 
+                    cx="50%" 
+                    cy="50%" 
+                    outerRadius={65} 
+                    label={({ partyName, percentage }) => `${partyName} (${percentage}%)`}
+                    labelLine={{ stroke: 'rgba(148,163,184,0.3)', strokeWidth: 1 }}
+                  >
                     {results.map(r => <Cell key={r.id} fill={r.partyColor || '#3b82f6'} />)}
                   </Pie>
-                  <Tooltip formatter={(v) => [v.toLocaleString(), 'Votes']} />
+                  <Tooltip 
+                    formatter={(v) => [v.toLocaleString(), 'Votes']} 
+                    contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
