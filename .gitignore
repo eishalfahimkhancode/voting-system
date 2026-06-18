@@ -46,3 +46,6 @@ backend-web-project/uploads/
 prometheus.yml
 alert_rules.yml
 alertmanager.yml
+
+# GitHub Actions
+.github/
