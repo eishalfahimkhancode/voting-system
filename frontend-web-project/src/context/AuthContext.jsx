@@ -36,6 +36,8 @@ export const AuthProvider = ({ children }) => {
         setUser(res.data.user);
       } else if (adminToken) {
         api.defaults.headers.common['Authorization'] = `Bearer ${adminToken}`;
+        const res = await api.get('/auth/me');
+        setAdmin(res.data.user);
       }
     } catch (err) {
       localStorage.removeItem('userToken');

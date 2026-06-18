@@ -113,7 +113,7 @@ const AdminLogin = () => {
             </motion.button>
           </form>
           <p className="text-center text-slate-500 text-xs mt-5">
-            Default: admin@karachivotes.pk / Admin@12345
+            {/*Default: admin@karachivotes.pk / Admin@12345*/}
           </p>
         </motion.div>
       </div>

@@ -25,6 +25,11 @@ const adminSchema = new mongoose.Schema({
   lastLogin: {
     type: Date,
     default: null
+  },
+  electionStatus: {
+    type: String,
+    enum: ['open', 'closed'],
+    default: 'open'
   }
 }, { timestamps: true });
 

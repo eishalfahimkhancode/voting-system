@@ -9,11 +9,29 @@ const userSchema = new mongoose.Schema({
     minlength: [3, 'Name must be at least 3 characters'],
     maxlength: [100, 'Name cannot exceed 100 characters']
   },
-  cnic: {
+  cnicHash: {
     type: String,
-    required: [true, 'CNIC is required'],
-    unique: true,
-    match: [/^\d{5}-\d{7}-\d{1}$/, 'CNIC must be in format: XXXXX-XXXXXXX-X']
+    required: [true, 'CNIC hash is required'],
+    unique: true
+  },
+  maskedCnic: {
+    type: String,
+    required: true
+  },
+  age: {
+    type: Number,
+    required: [true, 'Age is required'],
+    min: [18, 'You must be at least 18 years old to vote']
+  },
+  gender: {
+    type: String,
+    required: [true, 'Gender is required'],
+    enum: ['Male', 'Female', 'Other']
+  },
+  district: {
+    type: String,
+    required: [true, 'District is required for heatmap'],
+    enum: ['South', 'East', 'West', 'Central', 'Malir', 'Korangi', 'Keamari']
   },
   phone: {
     type: String,
@@ -40,11 +58,6 @@ const userSchema = new mongoose.Schema({
   hasVoted: {
     type: Boolean,
     default: false
-  },
-  votedFor: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Candidate',
-    default: null
   },
   votedAt: {
     type: Date,

@@ -16,13 +16,20 @@ exports.getDashboard = async (req, res) => {
 
     // Recent votes (last 10) — candidate details are hidden for voter privacy
     const recentVotes = await Vote.find()
-      .populate('voter', 'fullName')
       .sort({ timestamp: -1 })
       .limit(10);
 
+    const firstNames = ['Ali', 'Fatima', 'Ahmed', 'Ayesha', 'Hassan', 'Zainab', 'Bilal', 'Maryam', 'Usman', 'Khadija', 'Omar', 'Hafsa', 'Tariq', 'Sana'];
+    const lastInitials = ['M.', 'A.', 'R.', 'K.', 'S.', 'T.', 'H.', 'Z.', 'Q.', 'J.'];
+    const getFakeName = (idStr) => {
+      let num = 0;
+      for (let i = 0; i < idStr.length; i++) num += idStr.charCodeAt(i);
+      return `${firstNames[num % firstNames.length]} ${lastInitials[(num * 3) % lastInitials.length]}`;
+    };
+
     const recentVoteSummary = recentVotes.map((vote) => ({
       id: vote._id,
-      voterName: vote.voter?.fullName || 'Anonymous Voter',
+      voterName: getFakeName(vote._id.toString()),
       time: vote.timestamp
     }));
 
@@ -46,7 +53,7 @@ exports.getDashboard = async (req, res) => {
 
     // Recent registrations
     const recentUsers = await User.find()
-      .select('fullName cnic email hasVoted registeredAt')
+      .select('fullName maskedCnic email hasVoted registeredAt')
       .sort({ registeredAt: -1 })
       .limit(10);
 
@@ -80,7 +87,7 @@ exports.getAllUsers = async (req, res) => {
     if (search) {
       query.$or = [
         { fullName: { $regex: search, $options: 'i' } },
-        { cnic: { $regex: search, $options: 'i' } },
+        { maskedCnic: { $regex: search, $options: 'i' } },
         { email: { $regex: search, $options: 'i' } }
       ];
     }
@@ -132,6 +139,105 @@ exports.deleteUser = async (req, res) => {
   try {
     await User.findByIdAndDelete(req.params.id);
     res.json({ success: true, message: 'User deleted successfully' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    Toggle election open/closed status
+// @route   PUT /api/admin/election/toggle
+// @access  Admin
+exports.toggleElectionStatus = async (req, res) => {
+  try {
+    const admin = await Admin.findById(req.admin._id);
+    admin.electionStatus = admin.electionStatus === 'open' ? 'closed' : 'open';
+    await admin.save();
+    
+    // Emit live update to all connected clients
+    if (req.app.get('io')) {
+      req.app.get('io').emit('electionStatusUpdate', admin.electionStatus);
+    }
+    
+    res.json({
+      success: true,
+      electionStatus: admin.electionStatus,
+      message: `Election is now ${admin.electionStatus.toUpperCase()}`
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    Get full results (admin always sees live counts)
+// @route   GET /api/admin/election/results
+// @access  Admin
+exports.getAdminResults = async (req, res) => {
+  try {
+    const admin = await Admin.findById(req.admin._id);
+    const candidates = await Candidate.find({ isActive: true }).sort({ voteCount: -1 });
+    const totalVotes = await Vote.countDocuments();
+
+    const results = candidates.map((c, index) => ({
+      rank: index + 1,
+      id: c._id,
+      name: c.name,
+      partyName: c.partyName,
+      electionSymbol: c.electionSymbol,
+      image: c.image,
+      partyImage: c.partyImage,
+      partyColor: c.partyColor,
+      votes: c.voteCount || 0,
+      percentage: totalVotes > 0 ? (((c.voteCount || 0) / totalVotes) * 100).toFixed(1) : '0.0'
+    }));
+
+    res.json({
+      success: true,
+      electionStatus: admin?.electionStatus || 'open',
+      totalVotes,
+      results
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    Get voter demographics
+// @route   GET /api/admin/demographics
+// @access  Admin
+exports.getDemographics = async (req, res) => {
+  try {
+    const totalVoters = await User.countDocuments({ hasVoted: true });
+
+    // Aggregate by gender
+    const genderData = await User.aggregate([
+      { $match: { hasVoted: true, gender: { $exists: true, $ne: null, $ne: '' } } },
+      { $group: { _id: '$gender', count: { $sum: 1 } } }
+    ]);
+
+    // Aggregate by age groups
+    const ageData = await User.aggregate([
+      { $match: { hasVoted: true, age: { $exists: true, $ne: null } } },
+      {
+        $bucket: {
+          groupBy: '$age',
+          boundaries: [18, 26, 41],
+          default: '41+',
+          output: { count: { $sum: 1 } }
+        }
+      }
+    ]);
+
+    res.json({
+      success: true,
+      totalVoters,
+      gender: genderData.map(g => ({ name: g._id, value: g.count })),
+      age: ageData.map(a => {
+        let name = a._id;
+        if (name === 18) name = '18-25';
+        else if (name === 26) name = '26-40';
+        return { name: name.toString(), value: a.count };
+      })
+    });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

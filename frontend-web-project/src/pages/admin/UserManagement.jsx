@@ -85,7 +85,9 @@ const UserManagement = () => {
                         </div>
                       </div>
                     </td>
-                    <td className="px-5 py-3 text-slate-500 dark:text-slate-400 hidden md:table-cell font-mono text-xs">{u.cnic}</td>
+                    <td className="px-5 py-3 text-slate-500 dark:text-slate-400 hidden md:table-cell font-mono text-xs">
+                      {u.maskedCnic || 'N/A'}
+                    </td>
                     <td className="px-5 py-3 text-slate-500 dark:text-slate-400 hidden lg:table-cell">{u.phone}</td>
                     <td className="px-5 py-3">
                       {u.hasVoted ? (

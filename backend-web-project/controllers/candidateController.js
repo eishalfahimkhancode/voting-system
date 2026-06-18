@@ -17,8 +17,16 @@ exports.getCandidates = async (req, res) => {
       ];
     }
 
-    const candidates = await Candidate.find(query).sort({ voteCount: -1 });
-    res.json({ success: true, count: candidates.length, candidates });
+    const candidates = await Candidate.find(query).sort({ name: 1 });
+    
+    // Mask vote counts for public API
+    const maskedCandidates = candidates.map(c => {
+      const doc = c.toObject();
+      delete doc.voteCount;
+      return doc;
+    });
+
+    res.json({ success: true, count: maskedCandidates.length, candidates: maskedCandidates });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -33,7 +41,9 @@ exports.getCandidate = async (req, res) => {
     if (!candidate) {
       return res.status(404).json({ success: false, message: 'Candidate not found' });
     }
-    res.json({ success: true, candidate });
+    const doc = candidate.toObject();
+    delete doc.voteCount;
+    res.json({ success: true, candidate: doc });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

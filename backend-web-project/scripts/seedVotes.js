@@ -56,14 +56,15 @@ async function seedVotes() {
       const mockVoterId = new mongoose.Types.ObjectId();
       const voterCnic = generateRandomCnic();
 
+      const voterHash = crypto.createHash('sha256').update(voterCnic).digest('hex');
+
       mockVotes.push({
-        voter: mockVoterId,
-        voterCnic: voterCnic,
+        voterHash: voterHash,
         ipAddress: `192.168.1.${Math.floor(Math.random() * 255)}`,
         electionId: 'KHI-2026-GE',
         encryptedPayload: encryptedPayload,
         txHash: mockTxHash,
-        timestamp: new Date(Date.now() - Math.floor(Math.random() * 10000000000)) // Random time in the past
+        timestamp: new Date(Date.now() - Math.floor(Math.random() * 10000000000))
       });
     }
 

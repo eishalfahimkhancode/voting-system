@@ -1,16 +1,17 @@
 const User = require('../models/User');
 const Admin = require('../models/Admin');
 const { generateToken } = require('../middleware/auth');
+const crypto = require('crypto');
 
 // @desc    Register user
 // @route   POST /api/auth/register
 // @access  Public
 exports.register = async (req, res) => {
   try {
-    const { fullName, cnic, phone, email, password, confirmPassword } = req.body;
+    const { fullName, cnic, phone, email, password, confirmPassword, age, gender, district } = req.body;
 
     // Validation
-    if (!fullName || !cnic || !phone || !email || !password || !confirmPassword) {
+    if (!fullName || !cnic || !phone || !email || !password || !confirmPassword || !age || !gender || !district) {
       return res.status(400).json({ success: false, message: 'All fields are required' });
     }
 
@@ -28,8 +29,9 @@ exports.register = async (req, res) => {
       return res.status(400).json({ success: false, message: 'CNIC must be in format: XXXXX-XXXXXXX-X' });
     }
 
-    // Check existing CNIC
-    const existingCnic = await User.findOne({ cnic });
+    // Check existing CNIC using hash
+    const cnicHash = crypto.createHash('sha256').update(cnic).digest('hex');
+    const existingCnic = await User.findOne({ cnicHash });
     if (existingCnic) {
       return res.status(400).json({ success: false, message: 'This CNIC is already registered' });
     }
@@ -40,7 +42,8 @@ exports.register = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Email is already registered' });
     }
 
-    const user = await User.create({ fullName, cnic, phone, email, password });
+    const maskedCnic = cnic.substring(0, 6) + '*******' + cnic.substring(13);
+    const user = await User.create({ fullName, cnicHash, maskedCnic, phone, email, password, age, gender, district });
     const token = generateToken(user._id, 'user');
 
     const { userRegistrationsTotal } = require('../utils/metrics');
@@ -53,7 +56,7 @@ exports.register = async (req, res) => {
       user: {
         _id: user._id,
         fullName: user.fullName,
-        cnic: user.cnic,
+        maskedCnic: user.maskedCnic,
         email: user.email,
         role: user.role,
         hasVoted: user.hasVoted
@@ -102,11 +105,10 @@ exports.login = async (req, res) => {
       user: {
         id: user._id,
         fullName: user.fullName,
-        cnic: user.cnic,
+        maskedCnic: user.maskedCnic,
         email: user.email,
         phone: user.phone,
         hasVoted: user.hasVoted,
-        votedFor: user.votedFor,
         profileImage: user.profileImage
       }
     });
@@ -169,7 +171,7 @@ exports.getMe = async (req, res) => {
     if (req.isAdmin) {
       return res.json({ success: true, user: { ...req.user.toObject(), role: 'admin' }, isAdmin: true });
     }
-    const user = await User.findById(req.user._id).populate('votedFor', 'name partyName electionSymbol image');
+    const user = await User.findById(req.user._id);
     if (!user) {
       return res.status(404).json({ success: false, message: 'User account not found.' });
     }
@@ -188,7 +190,8 @@ exports.checkCnic = async (req, res) => {
     if (!cnic) {
       return res.status(400).json({ success: false, message: 'CNIC is required' });
     }
-    const user = await User.findOne({ cnic });
+    const cnicHash = crypto.createHash('sha256').update(cnic).digest('hex');
+    const user = await User.findOne({ cnicHash });
     if (user) {
       return res.status(400).json({ success: false, message: 'This CNIC is already registered' });
     }

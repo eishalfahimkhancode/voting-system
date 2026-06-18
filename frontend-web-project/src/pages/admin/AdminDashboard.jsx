@@ -5,7 +5,7 @@ import { adminService } from '../../services/api';
 import { toast } from 'react-toastify';
 import {
   FiHome, FiUsers, FiBarChart2, FiLogOut, FiMenu, FiX,
-  FiShield, FiSun, FiMoon
+  FiShield, FiSun, FiMoon, FiPieChart
 } from 'react-icons/fi';
 import { GiVote } from 'react-icons/gi';
 import { MdHowToVote, MdPeopleAlt } from 'react-icons/md';
@@ -13,6 +13,7 @@ import AdminOverview from './AdminOverview';
 import CandidateManagement from './CandidateManagement';
 import UserManagement from './UserManagement';
 import ElectionResults from './ElectionResults';
+import DemographicsDashboard from './DemographicsDashboard';
 
 const AdminDashboard = () => {
   const { logout, darkMode, toggleDarkMode, isAdmin, loading } = useAuth();
@@ -32,6 +33,7 @@ const AdminDashboard = () => {
     { to: '/admin', icon: <FiHome />, label: 'Dashboard', end: true },
     { to: '/admin/candidates', icon: <MdHowToVote />, label: 'Candidates' },
     { to: '/admin/users', icon: <FiUsers />, label: 'Users' },
+    { to: '/admin/demographics', icon: <FiPieChart />, label: 'Demographics' },
     { to: '/admin/results', icon: <FiBarChart2 />, label: 'Results' },
   ];
 
@@ -101,6 +103,7 @@ const AdminDashboard = () => {
             <Route index element={<AdminOverview />} />
             <Route path="candidates" element={<CandidateManagement />} />
             <Route path="users" element={<UserManagement />} />
+            <Route path="demographics" element={<DemographicsDashboard />} />
             <Route path="results" element={<ElectionResults />} />
           </Routes>
         </main>

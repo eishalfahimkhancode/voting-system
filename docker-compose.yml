@@ -25,6 +25,11 @@ services:
       - FRONTEND_URL=http://localhost:5175
       - ADMIN_EMAIL=admin@karachivotes.pk
       - ADMIN_PASSWORD=Admin@12345
+      - VOTE_ENCRYPTION_KEY=12345678901234567890123456789012
+      - EMAIL_HOST=smtp.gmail.com
+      - EMAIL_PORT=587
+      - EMAIL_USER=mabdullahn.763@gmail.com
+      - EMAIL_PASS=keeejkowizfbgojf
     volumes:
       - ./backend-web-project/uploads:/app/uploads
     depends_on:

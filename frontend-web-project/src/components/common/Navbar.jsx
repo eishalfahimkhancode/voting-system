@@ -6,11 +6,14 @@ import {
   FiUsers, FiBarChart2, FiMail, FiInfo, FiCheckSquare
 } from 'react-icons/fi';
 import { GiVote } from 'react-icons/gi';
+import LanguageSwitcher from './LanguageSwitcher';
+import { useTranslation } from 'react-i18next';
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const { user, isAuthenticated, logout, darkMode, toggleDarkMode } = useAuth();
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -20,9 +23,9 @@ const Navbar = () => {
   };
 
   const navLinks = [
-    { to: '/', icon: <FiHome />, label: 'Home' },
-    { to: '/candidates', icon: <FiUsers />, label: 'Candidates' },
-    { to: '/results', icon: <FiBarChart2 />, label: 'Results' },
+    { to: '/', icon: <FiHome />, label: t('home') },
+    { to: '/candidates', icon: <FiUsers />, label: t('candidates') },
+    { to: '/results', icon: <FiBarChart2 />, label: t('results') },
     { to: '/about', icon: <FiInfo />, label: 'About' },
     { to: '/contact', icon: <FiMail />, label: 'Contact' },
   ];
@@ -63,6 +66,9 @@ const Navbar = () => {
             >
               {darkMode ? <FiSun className="text-lg" /> : <FiMoon className="text-lg" />}
             </button>
+
+            {/* Language Switcher */}
+            <LanguageSwitcher />
 
             {isAuthenticated ? (
               <div className="relative">

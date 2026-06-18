@@ -81,10 +81,32 @@ app.use((req, res) => {
   res.status(404).json({ success: false, message: 'Route not found' });
 });
 
+const http = require('http');
+const { Server } = require('socket.io');
+
+const server = http.createServer(app);
+const io = new Server(server, {
+  cors: {
+    origin: allowedOrigins,
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    credentials: true
+  }
+});
+
+app.set('io', io);
+
+io.on('connection', (socket) => {
+  console.log('🔗 Client connected to Live Updates:', socket.id);
+  socket.on('disconnect', () => {
+    // optional logging
+  });
+});
+
 const PORT = process.env.PORT || 5002;
-app.listen(PORT, () => {
+server.listen(PORT, () => {
   console.log(`\n🗳️  Karachi Voting System API`);
   console.log(`🚀 Server running on port ${PORT}`);
   console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
-  console.log(`📡 API Base: http://localhost:${PORT}/api\n`);
+  console.log(`📡 API Base: http://localhost:${PORT}/api`);
+  console.log(`⚡ WebSockets: Enabled\n`);
 });

@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { voteService } from '../../services/api';
 import StatCard from '../../components/common/StatCard';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
-import { FiCheckCircle, FiUser, FiBarChart2, FiClock } from 'react-icons/fi';
+import { FiCheckCircle, FiUser, FiBarChart2, FiClock, FiDownload } from 'react-icons/fi';
 import { GiVote } from 'react-icons/gi';
 import AnimatedPage, { staggerContainer, staggerItem } from '../../components/common/AnimatedPage';
 
@@ -122,37 +122,38 @@ const UserDashboard = () => {
           {/* Vote Status Card */}
           <motion.div className="card p-6" variants={staggerItem} transition={{ duration: 0.5 }}>
             <h2 className="font-bold text-lg mb-5" style={{ color: 'var(--text-primary)' }}>Your Voting Status</h2>
-            {user?.hasVoted && voteStatus?.votedFor ? (
+            {voteStatus?.hasVoted ? (
               <motion.div
                 className="flex items-center gap-4 p-4 rounded-xl bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800"
                 initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ duration: 0.4, delay: 0.3 }}
               >
-                {voteStatus.votedFor.image ? (
-                  <img src={`${UPLOADS_URL}${voteStatus.votedFor.image}`} alt="" className="w-14 h-14 rounded-xl object-cover" />
-                ) : (
-                  <div className="w-14 h-14 rounded-xl bg-pakistan-green flex items-center justify-center text-white text-xl font-bold">
-                    {voteStatus.votedFor.name?.charAt(0)}
-                  </div>
-                )}
+                <div className="w-14 h-14 rounded-xl bg-pakistan-green flex items-center justify-center text-white text-xl font-bold">
+                  <FiCheckCircle size={24} />
+                </div>
                 <div>
                   <div className="flex items-center gap-2">
                     <FiCheckCircle className="text-pakistan-green" />
-                    <span className="font-semibold text-pakistan-green dark:text-emerald-400">Vote Submitted</span>
+                    <span className="font-semibold text-pakistan-green dark:text-emerald-400">Vote Successfully Recorded</span>
                   </div>
-                  <p className="font-bold mt-1" style={{ color: 'var(--text-primary)' }}>{voteStatus.votedFor.name}</p>
-                  <div className="flex items-center gap-2 mt-0.5">
-                    {voteStatus.votedFor.partyImage && (
-                      <img src={`${UPLOADS_URL}${voteStatus.votedFor.partyImage}`} alt={voteStatus.votedFor.partyName} className="w-4 h-4 rounded-full object-cover" />
+                  <p className="font-bold mt-1 text-slate-700 dark:text-slate-300">Your vote is securely encrypted.</p>
+                  <p className="text-sm text-slate-500 mt-2">To guarantee absolute anonymity, your choice is not visible here or in the database.</p>
+                  
+                  <div className="mt-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                    <button 
+                      onClick={() => window.open(voteService.getReceiptUrl(), '_blank')}
+                      className="flex items-center gap-2 bg-pakistan-green text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition-colors shadow-md"
+                    >
+                      <FiDownload /> Download Cryptographic Receipt
+                    </button>
+
+                    {voteStatus.votedAt && (
+                      <p className="text-xs text-slate-400">
+                        Timestamp: {new Date(voteStatus.votedAt).toLocaleString('en-PK')}
+                      </p>
                     )}
-                    <p className="text-sm text-slate-500">{voteStatus.votedFor.partyName}</p>
                   </div>
-                  {voteStatus.votedAt && (
-                    <p className="text-xs text-slate-400 mt-1">
-                      Voted on {new Date(voteStatus.votedAt).toLocaleString('en-PK')}
-                    </p>
-                  )}
                 </div>
               </motion.div>
             ) : (

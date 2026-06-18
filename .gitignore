@@ -42,4 +42,7 @@ backend-web-project/uploads/
 *.pem
 *.key
 
-# Monitoring Configs (Removed so Prometheus files can be pushed to git)
+# Prometheus & Monitoring Configs
+prometheus.yml
+alert_rules.yml
+alertmanager.yml

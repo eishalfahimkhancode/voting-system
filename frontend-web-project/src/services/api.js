@@ -23,9 +23,13 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
+      const isAdmin = !!localStorage.getItem('adminToken');
       localStorage.removeItem('userToken');
       localStorage.removeItem('adminToken');
-      if (!window.location.pathname.includes('/login')) {
+      const currentPath = window.location.pathname;
+      if (isAdmin && !currentPath.includes('/admin/login')) {
+        window.location.href = '/admin/login';
+      } else if (!isAdmin && !currentPath.includes('/login')) {
         window.location.href = '/login';
       }
     }
@@ -58,6 +62,11 @@ export const voteService = {
   getStatus: () => api.get('/votes/status'),
   getAllVotes: () => api.get('/votes/all'),
   getLedger: () => api.get('/votes/ledger'),
+  getReceiptUrl: () => {
+    const token = localStorage.getItem('userToken');
+    const base = import.meta.env.VITE_API_URL || '/api';
+    return `${base}/votes/receipt?token=${token}`;
+  },
 };
 
 // User services
@@ -73,6 +82,9 @@ export const adminService = {
   getUsers: (params) => api.get('/admin/users', { params }),
   toggleBlock: (id) => api.put(`/admin/users/${id}/block`),
   deleteUser: (id) => api.delete(`/admin/users/${id}`),
+  toggleElection: () => api.put('/admin/election/toggle'),
+  getAdminResults: () => api.get('/admin/election/results'),
+  getDemographics: () => api.get('/admin/demographics'),
 };
 
 export default api;

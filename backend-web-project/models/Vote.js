@@ -1,14 +1,10 @@
 const mongoose = require('mongoose');
 
 const voteSchema = new mongoose.Schema({
-  voter: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
-    required: true
-  },
-  candidate: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Candidate'
+  voterHash: {
+    type: String,
+    required: true,
+    description: 'Hashed CNIC of the voter for anonymity'
   },
   encryptedPayload: {
     type: String,
@@ -18,9 +14,10 @@ const voteSchema = new mongoose.Schema({
     type: String,
     description: 'Blockchain Transaction Hash'
   },
-  voterCnic: {
+  voterHash: {
     type: String,
-    required: true
+    required: true,
+    description: 'Hashed CNIC of the voter for anonymity'
   },
   ipAddress: {
     type: String,
@@ -37,6 +34,6 @@ const voteSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 // Prevent duplicate votes
-voteSchema.index({ voter: 1, electionId: 1 }, { unique: true });
+voteSchema.index({ voterHash: 1, electionId: 1 }, { unique: true });
 
 module.exports = mongoose.model('Vote', voteSchema);

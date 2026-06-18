@@ -55,7 +55,7 @@ const AnimatedRoutes = () => {
         {/* Admin Routes (no main navbar) */}
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin/*" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
-        <Route path="/testing-dashboard" element={<TestingDashboard />} />
+        <Route path="/testing-dashboard" element={<AdminRoute><TestingDashboard /></AdminRoute>} />
 
         {/* Public + User Routes with Navbar */}
         <Route path="/*" element={

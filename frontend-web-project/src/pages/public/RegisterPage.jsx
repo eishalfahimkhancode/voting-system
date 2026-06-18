@@ -8,7 +8,8 @@ import AnimatedPage, { scaleIn, staggerContainer, staggerItem } from '../../comp
 
 const RegisterPage = () => {
   const [form, setForm] = useState({
-    fullName: '', cnic: '', phone: '', email: '', password: '', confirmPassword: ''
+    fullName: '', cnic: '', phone: '', email: '', password: '', confirmPassword: '',
+    age: '', gender: '', district: ''
   });
   const [step, setStep] = useState(1);
   const [showPass, setShowPass] = useState(false);
@@ -34,6 +35,9 @@ const RegisterPage = () => {
       if (!/^\d{5}-\d{7}-\d{1}$/.test(form.cnic)) return toast.error('CNIC format: XXXXX-XXXXXXX-X');
       if (!/^(\+92|0)[0-9]{10}$/.test(form.phone)) return toast.error('Enter valid Pakistani phone (03XXXXXXXXX)');
       if (!/^\S+@\S+\.\S+$/.test(form.email)) return toast.error('Enter a valid email address');
+      if (!form.age || parseInt(form.age) < 18) return toast.error('You must be at least 18 years old');
+      if (!form.gender) return toast.error('Please select your gender');
+      if (!form.district) return toast.error('Please select your district');
       
       setLoading(true);
       try {
@@ -142,6 +146,32 @@ const RegisterPage = () => {
                         <input type="email" className="input-field pl-10" placeholder="your@email.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
                       </div>
                     </div>
+                    <div>
+                      <label className="label">Age</label>
+                      <input type="number" className="input-field px-4" placeholder="18+" min="18" value={form.age} onChange={(e) => setForm({ ...form, age: e.target.value })} />
+                    </div>
+                    <div>
+                      <label className="label">Gender</label>
+                      <select className="input-field px-4 bg-transparent" value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value })}>
+                        <option value="" disabled>Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+                    <div className="md:col-span-2">
+                      <label className="label">Karachi District</label>
+                      <select className="input-field px-4 bg-transparent" value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value })}>
+                        <option value="" disabled>Select your district</option>
+                        <option value="South">South District</option>
+                        <option value="East">East District</option>
+                        <option value="West">West District</option>
+                        <option value="Central">Central District</option>
+                        <option value="Malir">Malir District</option>
+                        <option value="Korangi">Korangi District</option>
+                        <option value="Keamari">Keamari District</option>
+                      </select>
+                    </div>
                   </div>
                 </motion.div>
               )}
@@ -179,6 +209,8 @@ const RegisterPage = () => {
                       <div><p className="text-xs text-slate-500 uppercase font-bold">CNIC</p><p className="font-medium text-slate-800 dark:text-slate-200">{form.cnic}</p></div>
                       <div><p className="text-xs text-slate-500 uppercase font-bold">Phone</p><p className="font-medium text-slate-800 dark:text-slate-200">{form.phone}</p></div>
                       <div><p className="text-xs text-slate-500 uppercase font-bold">Email</p><p className="font-medium text-slate-800 dark:text-slate-200">{form.email}</p></div>
+                      <div><p className="text-xs text-slate-500 uppercase font-bold">Age & Gender</p><p className="font-medium text-slate-800 dark:text-slate-200">{form.age} yrs, {form.gender}</p></div>
+                      <div><p className="text-xs text-slate-500 uppercase font-bold">District</p><p className="font-medium text-slate-800 dark:text-slate-200">{form.district}</p></div>
                     </div>
                     <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700">
                       <p className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-2">

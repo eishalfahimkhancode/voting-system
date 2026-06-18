@@ -1,33 +1,49 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { voteService } from '../../services/api';
+import { io } from 'socket.io-client';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { FiBarChart2, FiRefreshCw, FiAward } from 'react-icons/fi';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import AnimatedPage, { staggerContainer, staggerItem } from '../../components/common/AnimatedPage';
+import { useTranslation } from 'react-i18next';
 
 const ResultsPage = () => {
   const [results, setResults] = useState([]);
   const [totalVotes, setTotalVotes] = useState(0);
+  const [electionStatus, setElectionStatus] = useState('open');
   const [loading, setLoading] = useState(true);
+  const { t } = useTranslation();
 
-  const fetchResults = async () => {
-    setLoading(true);
+  const fetchResults = async (hideLoading = false) => {
+    if (!hideLoading) setLoading(true);
     try {
       const res = await voteService.getResults();
-      setResults(res.data.results);
-      setTotalVotes(res.data.totalVotes);
+      setElectionStatus(res.data.electionStatus || 'open');
+      setResults(res.data.results || []);
+      setTotalVotes(res.data.totalVotes || 0);
     } catch (err) {
       console.error(err);
     } finally {
-      setLoading(false);
+      if (!hideLoading) setLoading(false);
     }
   };
 
   useEffect(() => {
     fetchResults();
-    const interval = setInterval(fetchResults, 30000); // refresh every 30s
-    return () => clearInterval(interval);
+    
+    // Connect to WebSocket server
+    const socket = io(window.location.origin, { path: '/socket.io' });
+    
+    socket.on('voteUpdate', () => {
+      fetchResults(true); // fetch seamlessly in background
+    });
+
+    socket.on('electionStatusUpdate', (status) => {
+      fetchResults(true);
+    });
+
+    return () => socket.disconnect();
   }, []);
 
   const UPLOADS_URL = import.meta.env.VITE_UPLOADS_URL || '';
@@ -42,14 +58,23 @@ const ResultsPage = () => {
           transition={{ duration: 0.6 }}
         >
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-50 dark:bg-green-900/20 text-green-600 text-xs font-medium mb-2">
-              <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-              Live Results
-            </div>
-            <h1 className="section-title">Election Results 2026</h1>
-            <p className="text-slate-500 dark:text-slate-400 mt-1">
-              Total Votes Cast: <span className="font-bold text-pakistan-green">{totalVotes.toLocaleString()}</span>
-            </p>
+            {electionStatus === 'open' ? (
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-yellow-50 dark:bg-yellow-900/20 text-yellow-600 text-xs font-medium mb-2 border border-yellow-200 dark:border-yellow-800">
+                <span className="w-2 h-2 bg-yellow-500 rounded-full animate-pulse" />
+                {t('pollsOpen')}
+              </div>
+            ) : (
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-50 dark:bg-green-900/20 text-green-600 text-xs font-medium mb-2 border border-green-200 dark:border-green-800">
+                <FiAward className="w-3 h-3" />
+                {t('officialResults')}
+              </div>
+            )}
+            <h1 className="section-title">{t('resultsTitle')}</h1>
+            {electionStatus === 'closed' && (
+              <p className="text-slate-500 dark:text-slate-400 mt-1">
+                Total Votes Cast: <span className="font-bold text-pakistan-green">{totalVotes.toLocaleString()}</span>
+              </p>
+            )}
           </div>
           <motion.button
             onClick={fetchResults}
@@ -58,7 +83,7 @@ const ResultsPage = () => {
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
           >
-            <FiRefreshCw className={loading ? 'animate-spin' : ''} /> Refresh
+            <FiRefreshCw className={loading ? 'animate-spin' : ''} /> {t('refresh')}
           </motion.button>
         </motion.div>
 
@@ -86,13 +111,17 @@ const ResultsPage = () => {
                       {d.partyImage && <img src={`${UPLOADS_URL}${d.partyImage}`} alt="" className="w-5 h-5 rounded-full object-cover" />}
                       <span className="font-bold text-sm" style={{ color: 'var(--text-primary)' }}>{d.partyName}</span>
                     </div>
-                    <div className="text-lg font-bold" style={{ color: d.partyColor }}>{d.votes.toLocaleString()} votes</div>
+                    {electionStatus === 'open' ? (
+                      <div className="text-sm font-bold text-slate-500">Live Trend Active</div>
+                    ) : (
+                      <div className="text-lg font-bold" style={{ color: d.partyColor }}>{d.votes.toLocaleString()} votes</div>
+                    )}
                   </div>
                 );
               };
 
               const CustomLabel = ({ x, y, width, value }) => (
-                value > 0 ? <text x={x + width / 2} y={y - 6} fill="var(--text-secondary)" textAnchor="middle" fontSize={12} fontWeight="600">{value}</text> : null
+                value > 0 && electionStatus !== 'open' ? <text x={x + width / 2} y={y - 6} fill="var(--text-secondary)" textAnchor="middle" fontSize={12} fontWeight="600">{value}</text> : null
               );
 
               return (
@@ -115,7 +144,11 @@ const ResultsPage = () => {
                         textAnchor="end"
                         interval={0}
                       />
-                      <YAxis tick={{ fontSize: 11, fill: 'var(--text-secondary)' }} allowDecimals={false} />
+                      {electionStatus === 'open' ? (
+                        <YAxis tick={false} axisLine={false} tickLine={false} />
+                      ) : (
+                        <YAxis tick={{ fontSize: 11, fill: 'var(--text-secondary)' }} allowDecimals={false} />
+                      )}
                       <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(148,163,184,0.08)' }} />
                       <Bar dataKey="votes" radius={[8, 8, 0, 0]} label={<CustomLabel />} maxBarSize={72}>
                         {partyData.map((d, i) => (
@@ -180,15 +213,21 @@ const ResultsPage = () => {
                     </div>
                     <div className="mt-2">
                       <div className="flex justify-between text-xs text-slate-500 mb-1">
-                        <span>{r.percentage}%</span>
-                        <span>{r.votes.toLocaleString()} votes</span>
+                        {electionStatus === 'open' ? (
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Relative Trend</span>
+                        ) : (
+                          <>
+                            <span>{r.percentage}%</span>
+                            <span>{r.votes.toLocaleString()} votes</span>
+                          </>
+                        )}
                       </div>
                       <div className="h-2 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
                         <motion.div
                           className="h-full rounded-full"
                           style={{ backgroundColor: r.partyColor || '#10b981' }}
                           initial={{ width: 0 }}
-                          animate={{ width: `${r.percentage}%` }}
+                          animate={{ width: electionStatus === 'open' ? `${r.votes}%` : `${r.percentage}%` }}
                           transition={{ duration: 1.2, delay: index * 0.1, ease: [0.25, 0.46, 0.45, 0.94] }}
                         />
                       </div>

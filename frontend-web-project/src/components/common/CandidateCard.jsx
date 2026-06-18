@@ -62,19 +62,7 @@ const CandidateCard = ({ candidate, onVote, showVoteBtn = false, votedFor, loadi
           {candidate.description}
         </p>
 
-        {/* Vote count bar - enhanced */}
-        <div className="mb-4">
-          <div className="flex justify-between text-xs text-slate-500 dark:text-slate-400 font-medium mb-2">
-            <span>Current Votes</span>
-            <span className="font-bold text-sm text-pakistan-green">{candidate.voteCount?.toLocaleString() || 0}</span>
-          </div>
-          <div className="h-2.5 bg-gradient-to-r from-slate-100 to-slate-200 dark:from-slate-700 dark:to-slate-600 rounded-full overflow-hidden shadow-sm">
-            <div
-              className="h-full rounded-full transition-all duration-1000 vote-bar"
-              style={{ width: `${Math.min((candidate.voteCount || 0) / 10, 100)}%` }}
-            />
-          </div>
-        </div>
+        <div className="mb-4"></div>
 
         {/* Constituency */}
         <p className="text-xs text-slate-400 dark:text-slate-500 mb-5 font-medium">📍 {candidate.constituency || 'Karachi - General'}</p>
