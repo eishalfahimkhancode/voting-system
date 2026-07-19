@@ -22,10 +22,15 @@ Monitoring: Alertmanager, custom alert rules
 
 Voting-System/
 ├── backend-web-project/     # Express backend API
+
 ├── frontend-web-project/    # React frontend application
+
 ├── docker-compose.yml       # Multi-container orchestration
+
 ├── alertmanager.yml         # Alerting configuration
+
 ├── alert_rules.yml          # Monitoring alert rules
+
 └── README.md
 
 ## License
